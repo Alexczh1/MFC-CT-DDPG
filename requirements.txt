@@ -1,0 +1,4 @@
+gymnasium>=1.2,<2
+numpy>=1.26
+torch>=2.2
+PyYAML>=6.0

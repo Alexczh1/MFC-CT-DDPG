@@ -1,0 +1,61 @@
+# CT-DDPG_MFC training configuration.
+env:
+  name: Liquidation
+  num_envs: 8
+  setting:
+    ctrl_cost: 1.0
+    discount_factor: 0.8
+    distribution_embedding: moment_2
+    dt: 0.0005
+    horizon: 1.0
+    lbd: 0.2
+    n_agent: 50
+    sigma: 0.3
+    terminal_cost: 1.0
+    time_embedding: none
+model:
+  policy:
+    hidden_dim: 400
+    layer: 2
+    time_embedding: true
+  qnet:
+    action_feature_net:
+      action_feature_dim: 4
+      hidden_dim: 128
+      layer: 2
+    hidden_dim: 400
+    layer: 2
+    time_embedding: true
+  value:
+    hidden_dim: 400
+    layer: 2
+    time_embedding: true
+optim:
+  constraint_weight: 0.002
+  lr_decay_gamma: 0.8
+  lr_decay_step: 80000
+  policy_lr: 0.0003
+  policy_weight_decay: 0.0
+  qnet_lr: 0.0003
+  qnet_weight_decay: 0.0
+  tau: 0.1
+  value_lr: 0.0003
+  value_weight_decay: 0.0
+training:
+  algorithm: CT-DDPG_MFC
+  batch_size: 256
+  buffer_size: 100
+  eval_episodes: 20
+  eval_freq: 4
+  exploration_noise: 0.001
+  grad_steps: 1
+  max_traj_len: 2
+  max_traj_len_decay_gamma: 1
+  max_traj_len_decay_step: 20000
+  max_traj_len_policy: 2
+  n_episodes: 300
+  q_constraint: false
+  qnet_iters: 1
+  traj_len: 2
+  update_freq: 1
+  exploration_space: action
