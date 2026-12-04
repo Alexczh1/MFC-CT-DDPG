@@ -46,7 +46,7 @@ Each run saves its configuration, checkpoint, learning history, and logs under
 ## Documentation
 
 - [Experiment guide](docs/EXPERIMENTS.md): setup, short CPU checks, experiment
-  commands, outputs, and learning-curve comparisons.
+  commands, and outputs.
 - [Configuration guide](configs/README.md): environment settings, neural
   networks, and distribution embeddings.
 

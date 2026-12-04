@@ -20,12 +20,6 @@ Select CPU or CUDA with `--device cpu` or `--device cuda`, or use
 `--device auto` for automatic selection. [run_gpu.sh](../run_gpu.sh) launches
 CUDA training.
 
-For plotting and comparisons:
-
-```bash
-python -m pip install -r requirements-analysis.txt
-```
-
 ## Short CPU check
 
 These commands exercise both environments, actor/critic updates, evaluation,
@@ -140,117 +134,6 @@ the separate runs' `avg_reward` curves.
 To continue from saved parameters, construct a new runner and call
 `load_checkpoint()`. It restores networks, optimizers, and counters; replay
 and simulator/RNG state start afresh.
-
-## Compare with reference curves
-
-Compare `history.json` against reference checkpoints containing
-`infos.avg_reward`.
-
-Create a JSON manifest with one entry for each configuration and random seed
-you want to compare:
-
-```json
-[
-  {
-    "task": "CuckerSmale",
-    "config": "configs/cucker_smale/ct_ddpg_mfc_h1e-3.yaml",
-    "seed": 0,
-    "original_checkpoint": "/path/to/reference/checkpoint.pt",
-    "new_run_dir": "cs-h1e-3-seed0"
-  }
-]
-```
-
-Save this example as `runs/comparison-manifest.json`. Relative checkpoint/run
-paths resolve **against the manifest directory**. For this comparison command,
-`config` is a grouping label.
-
-```bash
-python scripts/compare_runs.py \
-  --manifest runs/comparison-manifest.json --output runs/comparison
-```
-
-Use `--allow-incomplete` to report runs in progress. For references that omit
-episode axes, `--reference-eval-frequency` specifies the evaluation interval
-(default: 4).
-
-Outputs are `learning_curves.pdf`, `learning_curves.png`, `comparison.json`,
-`per_run.csv`, `per_config.csv`, and `curves.csv`. Curves are unsmoothed and
-aligned at exact shared evaluation episodes. Groups use the selected run pairs,
-with bands for standard deviation across repetitions. Metrics include final
-return, the mean over the last ten matched evaluations, and trapezoidal
-learning-curve area. Differences are
-**new minus reference**; higher returns are better.
-
-## Optional Slurm launch
-
-The [launcher](../scripts/launch_experiments.py) submits a Slurm array with one
-GPU, four CPUs, 16 GB RAM, and 24 hours per run.
-
-Select the experiments explicitly in an input manifest. For example, save
-`experiment-manifest.json` in the repository root:
-
-```json
-[
-  {
-    "config": "configs/cucker_smale/ct_ddpg_mfc_h1e-3.yaml",
-    "seed": 0
-  },
-  {
-    "config": "configs/liquidation/ct_ddpg_mfc_h5e-4_noise0.01.yaml",
-    "seed": 0
-  }
-]
-```
-
-```bash
-python scripts/launch_experiments.py \
-  --manifest experiment-manifest.json --output runs/experiment \
-  --partition YOUR_PARTITION --max-parallel 4
-```
-
-For the launcher, `config` paths are relative to the repository root, or may
-be absolute paths. Custom configuration files are copied into the source
-snapshot. This batch helper requires action-space exploration, 300 episodes,
-and evaluation every four episodes. Use `train.py` for other training schedules.
-
-`--max-parallel` caps simultaneous training tasks. Omit `--partition` to use
-your cluster's default partition. `--gpu-type TYPE` requests a specific GPU
-type; the default accepts any single GPU. The current Python executable is
-used unless `--python /path/to/python` selects another environment. Source,
-configuration, and output paths must be accessible from compute nodes.
-
-Provide `original_checkpoint` for every entry to submit a comparison job after
-training, or omit it from every entry for training alone. Reference paths may
-be absolute or relative to the input manifest's directory. Install plotting
-dependencies in the jobs' environment when using comparison. The generated
-manifest records snapshot-relative configuration paths, selected seeds, output
-directories, and reference paths.
-
-The experiment folder contains:
-
-- `source/` and `source_hashes.json`: source/configuration snapshot and hashes.
-- `manifest.json`: the explicit selected run records and their output paths.
-- `experiment.json` and `jobs.json`: settings and submitted job IDs.
-- `training/`, `logs/`, `status/`: training outputs, scheduler logs, worker status.
-- `comparison/`: plots and metrics when references enable comparison.
-
-`--prepare-only` creates the snapshot, manifest, and batch scripts for review.
-Use a fresh output directory for each launch. When enabled, comparison runs
-after the training array finishes and reports completion and return metrics.
-
-The launcher prints and records job IDs in `jobs.json`. Use your cluster's
-`squeue`, `sacct`, and scheduler logs to monitor them. Refresh comparison reports
-for reference-enabled experiments during training with:
-
-```bash
-python scripts/compare_runs.py \
-  --manifest runs/experiment/manifest.json \
-  --output runs/experiment/comparison --allow-incomplete
-```
-
-Requeued jobs restart incomplete runs and retain earlier attempts in
-`.attempt-*` directories. Completed runs are skipped.
 
 ## Tests
 
